@@ -1,7 +1,8 @@
+import { z } from "zod";
 import { COOKIE_NAME } from "../shared/const.js";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 
 export const appRouter = router({
   // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -17,12 +18,45 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // 位置情報関連
+  location: router({
+    // 位置情報の更新
+    update: protectedProcedure
+      .input(
+        z.object({
+          latitude: z.number().min(-90).max(90),
+          longitude: z.number().min(-180).max(180),
+          accuracy: z.number().optional().default(0),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const locationService = await import("./services/location");
+        return await locationService.updateUserLocation(
+          ctx.user.id,
+          input.latitude,
+          input.longitude,
+          input.accuracy
+        );
+      }),
+
+    // 近隣ユーザーの取得
+    getNearbyUsers: protectedProcedure
+      .input(
+        z.object({
+          maxDistance: z.number().optional().default(5000),
+        })
+      )
+      .query(async ({ ctx, input }) => {
+        const locationService = await import("./services/location");
+        return await locationService.findNearbyUsers(ctx.user.id, input.maxDistance);
+      }),
+
+    // キャッシュされた近隣マッチの取得
+    getCachedMatches: protectedProcedure.query(async ({ ctx }) => {
+      const locationService = await import("./services/location");
+      return await locationService.getCachedNearbyMatches(ctx.user.id);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

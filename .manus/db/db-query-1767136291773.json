@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS `user_locations` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `user_id` int NOT NULL,\n  `encrypted_latitude` text NOT NULL,\n  `encrypted_longitude` text NOT NULL,\n  `accuracy` float,\n  `geohash_6` varchar(6) NOT NULL,\n  `geohash_7` varchar(7) NOT NULL,\n  `area_name` varchar(255),\n  `updated_at` timestamp NOT NULL DEFAULT (now()),\n  `expires_at` timestamp NOT NULL,\n  CONSTRAINT `user_locations_id` PRIMARY KEY(`id`),\n  CONSTRAINT `unique_user_location` UNIQUE(`user_id`),\n  KEY `idx_geohash_6` (`geohash_6`),\n  KEY `idx_geohash_7` (`geohash_7`),\n  KEY `idx_expires_at` (`expires_at`),\n  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3zkt3PJfAwxhaEH.43ae7d63da27 --database VjjV8drJq64hkr3wBGkMae --execute CREATE TABLE IF NOT EXISTS `user_locations` (\n  `id` int AUTO_INCREMENT NOT NULL,\n  `user_id` int NOT NULL,\n  `encrypted_latitude` text NOT NULL,\n  `encrypted_longitude` text NOT NULL,\n  `accuracy` float,\n  `geohash_6` varchar(6) NOT NULL,\n  `geohash_7` varchar(7) NOT NULL,\n  `area_name` varchar(255),\n  `updated_at` timestamp NOT NULL DEFAULT (now()),\n  `expires_at` timestamp NOT NULL,\n  CONSTRAINT `user_locations_id` PRIMARY KEY(`id`),\n  CONSTRAINT `unique_user_location` UNIQUE(`user_id`),\n  KEY `idx_geohash_6` (`geohash_6`),\n  KEY `idx_geohash_7` (`geohash_7`),\n  KEY `idx_expires_at` (`expires_at`),\n  FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1489
+}
